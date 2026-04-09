@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prédiction de Churn</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        form {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+    <h1>Prédiction de Churn Client</h1>
+    <form id="predictionForm">
+        <label for="age">Âge:</label>
+        <input type="number" id="age" name="age" min="18" required>
+
+        <label for="account_manager">Account Manager (0 ou 1):</label>
+        <input type="number" id="account_manager" name="account_manager" min="0" max="1" required>
+
+        <label for="years">Années:</label>
+        <input type="number" id="years" name="years" step="0.01" required>
+
+        <label for="num_sites">Nombre de Sites:</label>
+        <input type="number" id="num_sites" name="num_sites" required>
+
+        <button type="submit">Prédire</button>
+    </form>
+
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const data = {
+                Age: parseFloat(document.getElementById('age').value),
+                Account_Manager: parseInt(document.getElementById('account_manager').value),
+                Years: parseFloat(document.getElementById('years').value),
+                Num_Sites: parseInt(document.getElementById('num_sites').value)
+            };
+
+            fetch('/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                let message = '';
+                if (result.prediction === 1) {
+                    message = `Le client risque de se désabonner (Churn). Probabilité: ${(result.probability * 100).toFixed(2)}%`;
+                } else {
+                    message = `Le client ne risque pas de se désabonner. Probabilité de churn: ${(result.probability * 100).toFixed(2)}%`;
+                }
+                document.getElementById('result').innerHTML = message;
+            })
+            .catch(error => {
+                document.getElementById('result').innerHTML = 'Erreur lors de la prédiction.';
+                console.error('Error:', error);
+            });
+        });
+    </script>
+</body>
+</html>
